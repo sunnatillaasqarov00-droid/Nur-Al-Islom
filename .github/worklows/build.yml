@@ -1,0 +1,86 @@
+name: Build Android APK & iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform & sync
+        run: |
+          npx cap add android
+          npx cap sync android
+          node scripts/setup-native.mjs
+
+      - name: Build Debug & Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease
+
+      - name: Rename APK outputs
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-apk/NurAlIslom-debug.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist-apk/NurAlIslom-release-unsigned.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nur-Al-Islom-Android-APK
+          path: dist-apk/*.apk
+
+  build-ios:
+    name: Build iOS App (Unsigned IPA)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add iOS platform & sync
+        run: |
+          npx cap add ios
+          npx cap sync ios
+          node scripts/setup-native.mjs
+
+      - name: Build Unsigned iOS IPA
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj             -scheme App             -configuration Release             -sdk iphoneos             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             -derivedDataPath ios-build             build
+          mkdir -p Payload dist-ios
+          cp -r ios-build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r dist-ios/NurAlIslom-iOS-unsigned.ipa Payload
+
+      - name: Upload iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nur-Al-Islom-iOS-IPA
+          path: dist-ios/NurAlIslom-iOS-unsigned.ipa

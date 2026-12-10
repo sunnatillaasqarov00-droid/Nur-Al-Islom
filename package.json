@@ -1,0 +1,23 @@
+{
+  "name": "nur-al-islom",
+  "version": "1.0.0",
+  "description": "Nur Al Islom — Qur'on, Hadis, Tarixiy Shaxslar va Quiz mobil ilovasi (Android & iOS)",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync",
+    "android:add": "npx cap add android",
+    "ios:add": "npx cap add ios",
+    "setup:native": "node scripts/setup-native.mjs"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  }
+}

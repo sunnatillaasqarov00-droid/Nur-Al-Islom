@@ -1,0 +1,9 @@
+node_modules/
+android/
+ios/
+ios-build/
+Payload/
+dist-apk/
+dist-ios/
+.DS_Store
+*.log
